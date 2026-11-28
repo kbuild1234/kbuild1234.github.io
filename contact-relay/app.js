@@ -6,7 +6,7 @@ import { isEmail, topics } from "./config.js";
 const MAX_BYTES = 16384;
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_IPS = 10000;
-const fields = new Set(["name", "email", "company", "topic", "message", "privacyAcknowledged", "website"]);
+const fields = new Set(["name", "email", "phone", "company", "topic", "message", "privacyAcknowledged", "website"]);
 const singleLine = /[\x00-\x1f\x7f]/;
 const messageControls = /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/;
 const contactUrl = "https://www.cocohealth.co.uk/contact.html";
@@ -26,7 +26,7 @@ function validate(data) {
   }
   const result = {};
   for (const [field, max, required] of [
-    ["name", 100, true], ["email", 254, true], ["company", 150, false], ["message", 4000, true]
+    ["name", 100, true], ["email", 254, true], ["phone", 40, false], ["company", 150, false], ["message", 4000, true]
   ]) {
     const value = data[field] === undefined ? "" : data[field];
     if (typeof value !== "string" || value.length > max ||
@@ -190,6 +190,7 @@ export function createContactServer({ config, transport, log = console.log, now 
             `Topic: ${topics[message.topic]}`,
             `Name: ${message.name}`,
             `Reply email: ${message.email}`,
+            `Contact number: ${message.phone || "(not supplied)"}`,
             `Company: ${message.company || "(not supplied)"}`,
             "",
             message.message,

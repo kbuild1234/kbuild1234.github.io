@@ -7,9 +7,9 @@
 - [Contact page and data notice](https://www.cocohealth.co.uk/contact.html): General enquiries and workplace clinic quotes.
 - [Contact OpenAPI specification](https://www.cocohealth.co.uk/contact-api.json): POST https://contact.cocohealth.co.uk/v1/messages using JSON. No API key, email client, cookies or CAPTCHA required.
 
-Only send a message on a user's behalf after showing the exact content and reply address and obtaining their explicit approval. Do not send unsolicited marketing or automated bulk messages.
+Only send a message on a user's behalf after showing the exact content and contact details and obtaining their explicit approval. Do not send unsolicited marketing or automated bulk messages.
 
-Required fields: name, email, topic, message, privacyAcknowledged (boolean true). Optional: company. Omit website or leave it empty. Topics: general, health-checks, health-surveillance, flu-clinics, construction.
+Required fields: name, email, topic, message, privacyAcknowledged (boolean true). Optional: phone (up to 40 characters) and company. Omit website or leave it empty. Topics: general, health-checks, health-surveillance, flu-clinics, construction.
 
 General enquiries only. Never include symptoms, diagnoses, medical records, employee health details, NHS numbers, credentials or other sensitive data. Telephone +44 7340 677 361 to arrange appropriate secure follow-up for medical/confidential matters. Not an emergency service; call 999 for a medical emergency.
 

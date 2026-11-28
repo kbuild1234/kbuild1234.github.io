@@ -71,6 +71,49 @@ send one labelled test directly to the HTTPS API, then check the actual inbox,
 spam folder and sender authentication (step 6). Publish the GitHub Pages changes
 after relay verification and approval of the contact data notice (step 7).
 
+#### Deploy the optional contact number update
+
+Deploy the relay **before** publishing the website: the previous relay rejects
+unknown fields, including an empty `phone` field submitted by the new form.
+Existing clients without a number continue to work after the relay update.
+
+1. From Windows PowerShell, upload the changed relay file:
+
+   ```powershell
+   scp C:\Dev\cocohealth\kbuild1234.github.io\contact-relay\app.js kitcath@aiforthemass.com:/home/kitcath/linodellm/contact-relay/app.js
+   ```
+
+2. Connect to Linode with `ssh kitcath@aiforthemass.com`, then run:
+
+   ```sh
+   cd ~/linodellm
+   docker compose build cocohealth-contact
+   docker compose up -d --no-deps --force-recreate cocohealth-contact
+   docker compose ps cocohealth-contact
+   curl --fail https://contact.cocohealth.co.uk/healthz
+   ```
+
+   Confirm the container becomes healthy. Only the relay is recreated; there is
+   no change to SMTP credentials, DNS, firewall or Caddy configuration. The
+   health check does not verify email delivery.
+3. Before publishing, send one approved, clearly labelled test through the API
+   with `phone`, and confirm the inbox message contains the number. If delivery
+   is unconfirmed, check by telephone rather than automatically retrying:
+
+   ```sh
+   curl --fail-with-body https://contact.cocohealth.co.uk/v1/messages \
+     -H 'Content-Type: application/json' \
+     --data '{"name":"CocoHealth test","email":"info@cocohealth.co.uk","phone":"+44 20 7946 0958","topic":"general","message":"TEST ONLY: contact number deployment check. No reply needed.","privacyAcknowledged":true}'
+   ```
+
+   This sends a real email to the configured destination. The number above is
+   an example, not a request for a callback.
+4. Commit and push the website changes using your normal GitHub Pages workflow.
+   Wait for the Pages build, then test the form once with a contact number and
+   once without one, checking that both messages reach the inbox. Use only
+   non-sensitive test data. Approve the updated contact data notice before
+   publishing.
+
 ### Standalone host: systemd and Caddy
 
 These are **Linux server commands**, not Windows development commands. Use a

@@ -70,6 +70,10 @@
           <input id="contact-email" name="email" type="email" autocomplete="email" maxlength="254" required>
         </div>
         <div class="field">
+          <label for="contact-phone">Contact number (optional)</label>
+          <input id="contact-phone" name="phone" type="tel" autocomplete="tel" maxlength="40">
+        </div>
+        <div class="field">
           <label for="contact-company">Company (optional)</label>
           <input id="contact-company" name="company" autocomplete="organization" maxlength="150">
         </div>
@@ -94,7 +98,7 @@
         </div>
         <div class="contact-notice" id="contact-data-notice">
           <strong>How your enquiry is handled</strong>
-          <p>CocoHealth Ltd uses your name, reply email, company (if supplied) and message to handle and respond to your enquiry. Your submission passes through our contact server to our email provider and business inbox. It is not a secure medical-records service.</p>
+          <p>CocoHealth Ltd uses your name, reply email, contact number and company (if supplied), and message to handle and respond to your enquiry. Your submission passes through our contact server to our email provider and business inbox. It is not a secure medical-records service.</p>
           <p>The relay does not save message bodies to disk or application logs. Enquiries remain in our email systems for handling and follow-up; this form does not automatically delete inbox copies. Temporary IP-based rate limits help prevent abuse. Call us about access, deletion or other privacy questions.</p>
         </div>
         <div class="field">
@@ -114,7 +118,7 @@
       <p>On-site occupational health and workplace wellbeing services across London and the South East.</p>
       <h3>Using an AI assistant?</h3>
       <p>An agent acting with your permission can submit a general enquiry using our <a href="/contact-api.json">OpenAPI specification</a>. No API key, browser session or CAPTCHA is required.</p>
-      <p>Agents must show you the message and obtain your approval before sending it. The same contact data notice, no-medical-information restriction and rate limits apply.</p>
+      <p>Agents must show you the message and contact details and obtain your approval before sending them. The same contact data notice, no-medical-information restriction and rate limits apply.</p>
       <p class="note">A success response means our email server accepted the enquiry for delivery, not that it has been read or reached the inbox. If delivery is unconfirmed, telephone us rather than automatically resending.</p>
     </aside>
   </div></main>

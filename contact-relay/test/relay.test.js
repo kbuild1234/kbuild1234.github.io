@@ -81,9 +81,29 @@ test("JSON agent request returns SMTP acceptance, never becomes an arbitrary rel
   assert.equal(f.sent[0].replyTo.address, valid.email);
   assert.equal(f.sent[0].subject, "Website enquiry: General enquiry");
   assert.equal(f.sent[0].html, undefined);
+  assert.match(f.sent[0].text, /Contact number: \(not supplied\)/);
   assert.match(f.sent[0].text, /Sender identity.*unverified/);
   assert.deepEqual(f.logs, [{ event: "smtp_accepted", requestId: result.requestId }]);
   assert.equal(response.headers.get("cache-control"), "no-store");
+});
+
+test("optional contact number is included in JSON and native form enquiries", async (t) => {
+  const f = await fixture(t);
+  const number = "+44 (0)20 7946 0958";
+  const json = await f.post({ ...valid, phone: ` ${number} ` });
+  assert.equal(json.status, 200);
+  assert.ok(f.sent[0].text.includes(`Contact number: ${number}\n`));
+  const form = await f.post(new URLSearchParams({
+    ...valid, phone: number, privacyAcknowledged: "true"
+  }).toString(), {
+    "Content-Type": "application/x-www-form-urlencoded",
+    Accept: "text/html"
+  });
+  assert.equal(form.status, 200);
+  assert.ok(f.sent[1].text.includes(`Contact number: ${number}\n`));
+  const empty = await f.post({ ...valid, phone: "" });
+  assert.equal(empty.status, 200);
+  assert.match(f.sent[2].text, /Contact number: \(not supplied\)/);
 });
 
 test("native HTML form works without JavaScript and does not echo user input", async (t) => {
@@ -130,7 +150,10 @@ test("rejects malformed, oversized, injected, sensitive-capability and unacknowl
     { ...valid, name: "Sender\r\nBcc: other@example.com" },
     { ...valid, email: "a@example.com,b@example.com" },
     { ...valid, email: "Sender <a@example.com>" }, { ...valid, email: "a@example.com\n" },
-    { ...valid, company: "bad\tcompany" }, { ...valid, company: null }, { ...valid, topic: "__proto__" },
+    { ...valid, company: "bad\tcompany" }, { ...valid, company: null },
+    { ...valid, phone: null }, { ...valid, phone: 123 },
+    { ...valid, phone: "0".repeat(41) }, { ...valid, phone: "123\r\nOther: injected" },
+    { ...valid, topic: "__proto__" },
     { ...valid, topic: "bad" }, { ...valid, message: "   " },
     { ...valid, message: "\u0000" }, { ...valid, privacyAcknowledged: false },
     { ...valid, privacyAcknowledged: "true" }, { ...valid, website: "spam" },
@@ -153,7 +176,7 @@ test("all documented topics and maximum field lengths are accepted", async (t) =
   const f = await fixture(t);
   for (const topic of Object.keys(topics)) {
     const response = await f.post({
-      ...valid, topic, name: "n".repeat(100), company: "c".repeat(150), message: "m".repeat(4000)
+      ...valid, topic, name: "n".repeat(100), phone: "1".repeat(40), company: "c".repeat(150), message: "m".repeat(4000)
     });
     assert.equal(response.status, 200);
   }
@@ -312,12 +335,15 @@ test("published OpenAPI, form and agent instructions match server topics and lim
   const agents = await readFile(new URL("llms.txt", root), "utf8");
   assert.deepEqual(spec.components.schemas.Enquiry.properties.topic.enum, Object.keys(topics));
   assert.equal(spec.components.schemas.Enquiry.properties.message.maxLength, 4000);
+  assert.equal(spec.components.schemas.Enquiry.properties.phone.maxLength, 40);
+  assert.ok(!spec.components.schemas.Enquiry.required.includes("phone"));
   assert.equal(spec.components.schemas.Enquiry.properties.privacyAcknowledged.const, true);
   assert.deepEqual(spec.security, []);
   assert.equal(spec.servers[0].url, "https://contact.cocohealth.co.uk");
   assert.match(form, /action="https:\/\/contact.cocohealth.co.uk\/v1\/messages" method="post"/);
   assert.match(form, /<meta name="referrer" content="strict-origin">/);
   assert.match(form, /maxlength="4000"/);
+  assert.match(form, /name="phone" type="tel" autocomplete="tel" maxlength="40"/);
   for (const topic of Object.keys(topics)) assert.ok(form.includes(`value="${topic}"`));
   assert.match(agents, /contact-api.json/);
   assert.match(agents, /Never automatically retry/);

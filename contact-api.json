@@ -3,7 +3,7 @@
   "info": {
     "title": "CocoHealth general enquiry API",
     "version": "1.0.0",
-    "description": "Submit a general enquiry without an email client, API key or CAPTCHA. Obtain the user's explicit approval of the exact message and reply email before submitting. Never send medical, employee health or other sensitive information, attachments, unsolicited marketing or automated bulk messages. For medical enquiries call +44 7340 677 361 to arrange secure follow-up. Contact data notice: https://www.cocohealth.co.uk/contact.html#contact-data-notice. An SMTP acceptance is not a guarantee of inbox delivery or a reply."
+    "description": "Submit a general enquiry without an email client, API key or CAPTCHA. Obtain the user's explicit approval of the exact message and contact details before submitting. Never send medical, employee health or other sensitive information, attachments, unsolicited marketing or automated bulk messages. For medical enquiries call +44 7340 677 361 to arrange secure follow-up. Contact data notice: https://www.cocohealth.co.uk/contact.html#contact-data-notice. An SMTP acceptance is not a guarantee of inbox delivery or a reply."
   },
   "servers": [{ "url": "https://contact.cocohealth.co.uk" }],
   "security": [],
@@ -43,6 +43,7 @@
         "properties": {
           "name": { "type": "string", "minLength": 1, "maxLength": 100, "description": "Sender's name; no control characters." },
           "email": { "type": "string", "format": "email", "maxLength": 254, "description": "Single ASCII reply address. Sender ownership is not verified; no display names or address lists." },
+          "phone": { "type": "string", "maxLength": 40, "description": "Optional contact number; no control characters." },
           "company": { "type": "string", "maxLength": 150, "description": "Optional company name; no control characters." },
           "topic": { "type": "string", "enum": ["general", "health-checks", "health-surveillance", "flu-clinics", "construction"] },
           "message": { "type": "string", "minLength": 1, "maxLength": 4000, "description": "Plain text general enquiry only. No medical or sensitive details. Whitespace-only messages are rejected." },
@@ -52,6 +53,7 @@
         "example": {
           "name": "Example sender",
           "email": "sender@example.com",
+          "phone": "+44 20 7946 0958",
           "company": "Example company",
           "topic": "health-checks",
           "message": "Please quote for workplace health checks for 25 staff in London.",
